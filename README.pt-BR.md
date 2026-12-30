@@ -1,48 +1,68 @@
-<p align="left">
-  <a href="README.md"><img src="assets/english-badge.png" alt="English"></a>
-  <a href="README.pt-BR.md"><img src="assets/portuguese-badge.png" alt="Português"></a>
+<p align="center"><a href="README.md"><img src="assets/calccsharp/lang-en.svg" alt="English"></a> <a href="README.pt-BR.md"><img src="assets/calccsharp/lang-pt-active.svg" alt="Português"></a></p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/calccsharp/header-dark.svg">
+    <img src="assets/calccsharp/header-light.svg" alt="CalcCSharp — C# · WPF · .NET 10" width="100%">
+  </picture>
 </p>
 
-# CalcCSharp 🧮
+<p align="center"><strong>Calculadora para Windows desenvolvida em C# e WPF como projeto de aprendizado.</strong></p>
+<p align="center">Começou no console e evoluiu para uma interface gráfica com interpretador de expressões e resolução passo a passo.</p>
 
-Calculadora para Windows desenvolvida em C# com WPF, como projeto de aprendizado.
+<p align="center">
+  <a href="https://github.com/danielricartealmeida/CalcCsharp/releases/latest"><img src="assets/calccsharp/download-pt.svg" alt="Baixar para Windows — v1.0 estável" width="275"></a>
+</p>
 
-Começou como uma aplicação de console e evoluiu para uma interface visual com interpretador de expressões matemáticas.
+Na página da release, abra **Assets**, baixe o executável publicado e abra-o.
 
-## Funcionalidades
+<p align="center"><img src="assets/calccsharp/csharp.svg" alt="C#" height="28"> <img src="assets/calccsharp/dotnet.svg" alt=".NET" height="28"> <img src="assets/calccsharp/wpf.svg" alt="WPF" height="28"> <img src="assets/calccsharp/windows.svg" alt="Windows" height="28"></p>
 
-- Operações básicas, porcentagem, potência ao quadrado, raiz e inverso.
-- Expressões com parênteses, números negativos e decimais.
-- Resolução passo a passo em um painel integrado.
-- Interface escura com animações e menu lateral.
-- Opção de manter a janela sempre visível.
+## ✨ Funcionalidades
 
-## Como executar
+<table width="100%">
+  <tr>
+    <td width="50%" align="center" valign="middle"><img src="assets/calccsharp/card-width.svg" alt="" width="400" height="1"><br><img src="assets/calccsharp/feature-arithmetic.svg" alt="" width="43"><br><strong>Aritmética</strong><br>Operações básicas, porcentagem, quadrado, raiz e inverso.<br><img src="assets/calccsharp/card-width.svg" alt="" width="400" height="1"></td>
+    <td width="50%" align="center" valign="middle"><img src="assets/calccsharp/card-width.svg" alt="" width="400" height="1"><br><img src="assets/calccsharp/feature-expression.svg" alt="" width="43"><br><strong>Expressões matemáticas</strong><br>Parênteses, números negativos e decimais.<br><img src="assets/calccsharp/card-width.svg" alt="" width="400" height="1"></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center" valign="middle"><img src="assets/calccsharp/card-width.svg" alt="" width="400" height="1"><br><img src="assets/calccsharp/feature-steps.svg" alt="" width="43"><br><strong>Resolução passo a passo</strong><br>Painel integrado com as etapas do cálculo.<br><img src="assets/calccsharp/card-width.svg" alt="" width="400" height="1"></td>
+    <td width="50%" align="center" valign="middle"><img src="assets/calccsharp/card-width.svg" alt="" width="400" height="1"><br><img src="assets/calccsharp/feature-interface.svg" alt="" width="43"><br><strong>Interface desktop</strong><br>Tema escuro, animações, menu lateral e opção de manter a janela no topo.<br><img src="assets/calccsharp/card-width.svg" alt="" width="400" height="1"></td>
+  </tr>
+</table>
 
-É necessário ter Windows e o SDK .NET 10 instalado.
+## 🧮 Exemplo de cálculo
 
-Na pasta do projeto, execute:
+<p align="center">
+  <code>5*(2+3)</code> &nbsp; → &nbsp; <code>5*5</code> &nbsp; → &nbsp; <strong><code>25</code></strong>
+</p>
+
+O painel integrado mostra as etapas da resolução. O exemplo ilustra a precedência das operações entre parênteses.
+
+<details>
+<summary><strong>🛠️ Executar a partir do código-fonte</strong></summary>
+
+Requisitos — Windows e SDK .NET 10. Abra o terminal na pasta raiz do projeto e execute.
 
 ```powershell
 dotnet run --project Interface/Calculadora.Visual.csproj
 ```
 
-## Exemplo
+</details>
 
-```text
-5*(2+3) = 25
-```
-
-O painel de resolução mostra as etapas do cálculo.
-
-## Próximas etapas
+<details>
+<summary><strong>🚧 Próximas etapas</strong></summary>
 
 - Conversores de unidades.
 - Calculadora científica.
-- Outros modos disponíveis no menu.
+- Outros modos do menu.
 
-Essas opções ainda não estão implementadas.
+Esses recursos ainda não foram implementados.
 
-## Sobre
+</details>
 
-Projeto pessoal de Daniel Ricarte Almeida, desenvolvido para praticar C#, interfaces gráficas e Git.
+---
+
+Projeto pessoal de [Daniel Ricarte](https://github.com/danielricartealmeida), criado para praticar C#, interfaces gráficas e Git.
+
+<p align="center"><em>Aprendendo na prática, um cálculo de cada vez.</em></p>

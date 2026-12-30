@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="168" viewBox="0 0 880 168" role="img" aria-labelledby="title">
+<title id="title">CalcCSharp — C# / WPF / .NET 10</title>
+<defs>
+  <linearGradient id="panel" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f0edff"/><stop offset="1" stop-color="#e6f4fc"/></linearGradient>
+  <linearGradient id="accent"><stop stop-color="#6950cf"/><stop offset="1" stop-color="#087f9e"/></linearGradient>
+  <clipPath id="frame"><rect x="1" y="1" width="878" height="166" rx="13"/></clipPath>
+</defs>
+<rect x=".5" y=".5" width="879" height="167" rx="13" fill="url(#panel)" stroke="#c4cce5"/>
+<g clip-path="url(#frame)">
+<path d="M0 4h880" stroke="url(#accent)" stroke-width="5"/>
+<g fill="none" stroke="#6950cf" opacity=".20" stroke-width="1">
+ <circle cx="88" cy="82" r="75"/><circle cx="88" cy="82" r="61"/><circle cx="88" cy="82" r="47"/>
+ <path d="M0 82h171M88 0v168"/>
+</g>
+<g transform="translate(51 26)">
+ <rect width="78" height="116" rx="12" fill="#dce5f6" stroke="#6950cf" stroke-width="1.6"/>
+ <rect x="9" y="10" width="60" height="25" rx="5" fill="#c6eaf1"/>
+ <text x="61" y="28" fill="#087f9e" text-anchor="end" font-family="Consolas,monospace" font-size="15" font-weight="600">25</text>
+ <rect x="10" y="44" width="16" height="15" rx="3.5" fill="#b6c4e5"/><rect x="30" y="44" width="16" height="15" rx="3.5" fill="#b6c4e5"/><rect x="50" y="44" width="16" height="15" rx="3.5" fill="#b6c4e5"/><rect x="10" y="64" width="16" height="15" rx="3.5" fill="#b6c4e5"/><rect x="30" y="64" width="16" height="15" rx="3.5" fill="#b6c4e5"/><rect x="50" y="64" width="16" height="15" rx="3.5" fill="#b6c4e5"/><rect x="10" y="84" width="16" height="15" rx="3.5" fill="#b6c4e5"/><rect x="30" y="84" width="16" height="15" rx="3.5" fill="#b6c4e5"/><rect x="50" y="84" width="16" height="15" rx="3.5" fill="#8571dc"/>
+ <path d="M20 52h-4m2-2v4m20-2h4m18-2l4 4m0-4l-4 4" stroke="#22274b" stroke-width="1.1" stroke-linecap="round" fill="none"/>
+ <path d="M57 91h9m-9 4h9" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+</g>
+<g font-family="Consolas, Menlo, monospace" fill="#087f9e" opacity=".75" font-size="15" font-weight="500">
+ <text x="810" y="48" text-anchor="end">+</text>
+ <text x="840" y="76" text-anchor="end">−</text>
+ <text x="803" y="106" text-anchor="end">×</text>
+ <text x="842" y="135" text-anchor="end">÷</text>
+</g>
+<g fill="none" stroke="#087f9e" opacity=".35" stroke-width="1.2"><path d="M880 17h-51l-23 23h-44M880 154h-63l-23-23h-44"/><circle cx="762" cy="40" r="3"/><circle cx="750" cy="131" r="3"/></g>
+</g>
+<text x="447" y="79" text-anchor="middle" font-family="Segoe UI,system-ui,sans-serif" font-size="46" font-weight="700" letter-spacing="-1" fill="#22274b">CalcCSharp</text>
+<text x="447" y="106" text-anchor="middle" font-family="Consolas,Menlo,monospace" font-size="15" letter-spacing=".7" fill="#52638b">C#  ·  WPF  ·  .NET 10</text>
+<rect x="414" y="125" width="66" height="3" rx="1.5" fill="url(#accent)"/>
+</svg>
