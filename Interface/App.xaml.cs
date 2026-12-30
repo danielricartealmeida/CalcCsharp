@@ -2,7 +2,7 @@
 using System.Data;
 using System.Windows;
 
-namespace Calculadora.Visual;
+namespace CalcCSharp.Visual;
 
 /// <summary>
 /// Interaction logic for App.xaml

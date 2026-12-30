@@ -18,49 +18,49 @@ while (true)
     Console.WriteLine("Digite 8 para EXPRESSÃO MATEMÁTICA");
     Console.WriteLine("Digite 0 para SAIR");
 
-    string? entrada = Console.ReadLine();
+    string? input = Console.ReadLine();
 
-    if (entrada is null || entrada == "0")
+    if (input is null || input == "0")
     {
         break;
     }
 
-    if (entrada == "8")
+    if (input == "8")
     {
         Console.Write("Digite a expressão matemática: ");
-        string expressao = Console.ReadLine() ?? "";
+        string expression = Console.ReadLine() ?? "";
 
         try
         {
-            List<string> passos = MotorCalculadora.Resolver(expressao);
+            List<string> steps = CalculatorEngine.Solve(expression);
 
             Console.WriteLine();
             Console.WriteLine("Resolução:");
 
-            for (int i = 0; i < passos.Count; i++)
+            for (int i = 0; i < steps.Count; i++)
             {
-                Console.WriteLine(i == 0 ? passos[i] : $"= {passos[i]}");
+                Console.WriteLine(i == 0 ? steps[i] : $"= {steps[i]}");
             }
         }
-        catch (FormatException erro)
+        catch (FormatException error)
         {
-            Console.WriteLine($"Expressão inválida: {erro.Message}");
+            Console.WriteLine($"Expressão inválida: {error.Message}");
         }
-        catch (DivideByZeroException erro)
+        catch (DivideByZeroException error)
         {
-            Console.WriteLine(erro.Message);
+            Console.WriteLine(error.Message);
         }
-        catch (ArithmeticException erro)
+        catch (ArithmeticException error)
         {
-            Console.WriteLine(erro.Message);
+            Console.WriteLine(error.Message);
         }
 
         continue;
     }
 
-    if (entrada != "1" && entrada != "2" && entrada != "3"
-        && entrada != "4" && entrada != "5"
-        && entrada != "6" && entrada != "7")
+    if (input != "1" && input != "2" && input != "3"
+        && input != "4" && input != "5"
+        && input != "6" && input != "7")
     {
         Console.WriteLine("Opção inválida.");
         continue;
@@ -68,102 +68,102 @@ while (true)
 
     // As opções 1 a 5 usam dois números.
     // Raiz e logaritmo usam apenas um.
-    string pergunta = entrada == "5"
+    string prompt = input == "5"
         ? "Digite a base: "
-        : entrada == "6" || entrada == "7"
+        : input == "6" || input == "7"
             ? "Digite o número: "
             : "Digite o primeiro número: ";
 
-    Console.Write(pergunta);
+    Console.Write(prompt);
 
-    if (!double.TryParse(Console.ReadLine(), out double numero1)
-        || !double.IsFinite(numero1))
+    if (!double.TryParse(Console.ReadLine(), out double firstNumber)
+        || !double.IsFinite(firstNumber))
     {
         Console.WriteLine("Número inválido.");
         continue;
     }
 
-    double numero2 = 0;
+    double secondNumber = 0;
 
-    if (entrada != "6" && entrada != "7")
+    if (input != "6" && input != "7")
     {
-        Console.Write(entrada == "5"
+        Console.Write(input == "5"
             ? "Digite o expoente: "
             : "Digite o segundo número: ");
 
-        if (!double.TryParse(Console.ReadLine(), out numero2)
-            || !double.IsFinite(numero2))
+        if (!double.TryParse(Console.ReadLine(), out secondNumber)
+            || !double.IsFinite(secondNumber))
         {
             Console.WriteLine("Segundo número inválido.");
             continue;
         }
     }
 
-    double resultado;
+    double result;
 
-    if (entrada == "1")
+    if (input == "1")
     {
-        resultado = numero1 + numero2;
+        result = firstNumber + secondNumber;
     }
 
-    else if (entrada == "2")
+    else if (input == "2")
     {
-        resultado = numero1 - numero2;
+        result = firstNumber - secondNumber;
     }
 
-    else if (entrada == "3")
+    else if (input == "3")
     {
-        resultado = numero1 * numero2;
+        result = firstNumber * secondNumber;
     }
 
-    else if (entrada == "4")
+    else if (input == "4")
     {
-        if (numero2 == 0)
+        if (secondNumber == 0)
         {
             Console.WriteLine("Não é possível dividir por zero.");
             continue;
         }
 
-        resultado = numero1 / numero2;
+        result = firstNumber / secondNumber;
     }
 
-    else if (entrada == "5")
+    else if (input == "5")
     {
-        resultado = Math.Pow(numero1, numero2);
+        result = Math.Pow(firstNumber, secondNumber);
     }
 
-    else if (entrada == "6")
+    else if (input == "6")
     {
-        if (numero1 < 0)
+        if (firstNumber < 0)
         {
             Console.WriteLine(
                 "Não existe raiz quadrada real de número negativo.");
             continue;
         }
 
-        resultado = Math.Sqrt(numero1);
+        result = Math.Sqrt(firstNumber);
     }
 
     else
     {
-        if (numero1 <= 0)
+        if (firstNumber <= 0)
         {
             Console.WriteLine(
                 "O número do logaritmo deve ser maior que zero.");
             continue;
         }
 
-        resultado = Math.Log10(numero1);
+        result = Math.Log10(firstNumber);
     }
 
-    if (!double.IsFinite(resultado))
+    if (!double.IsFinite(result))
     {
         Console.WriteLine(
             "O cálculo não produziu um resultado real finito.");
         continue;
     }
 
-    Console.WriteLine($"Resultado: {resultado}");
+    Console.WriteLine($"Resultado: {result}");
 }
 
 Console.WriteLine("Calculadora encerrada.");

@@ -13,6 +13,6 @@
     <ApplicationDefinition Include="App.xaml" />
     <Resource Include="Assets/logo.ico" />
     <Page Include="MainWindow.xaml" />
-    <Compile Include="../MotorCalculadora.cs" Link="MotorCalculadora.cs" />
+    <Compile Include="../CalculatorEngine.cs" Link="CalculatorEngine.cs" />
   </ItemGroup>
 </Project>

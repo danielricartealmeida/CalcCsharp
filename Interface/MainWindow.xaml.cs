@@ -9,544 +9,544 @@ using System.Windows.Input;
 using System.Windows.Threading;
 using System.Windows.Media.Animation;
 
-namespace Calculadora.Visual;
+namespace CalcCSharp.Visual;
 
 public partial class MainWindow : Window
 {
-    private static readonly CultureInfo Invariante = CultureInfo.InvariantCulture;
-    private List<string> passos = new();
-    private bool painelAberto;
-    private bool avisoDisponivel;
-    private int versaoAviso;
-    private string operacao = "";
-    private double acumulado;
-    private bool novoNumero = true;
-    private bool resultadoExibido;
-    private bool alteracaoInterna;
-    private bool operandoTransformado;
-    private bool modoExpressao;
-    private string ultimaOperacao = "";
-    private double ultimoOperando;
-    private readonly DispatcherTimer previa = new() { Interval = TimeSpan.FromMilliseconds(400) };
+    private static readonly CultureInfo Invariant = CultureInfo.InvariantCulture;
+    private List<string> steps = new();
+    private bool isPanelOpen;
+    private bool isNotificationVisible;
+    private int notificationVersion;
+    private string pendingOperation = "";
+    private double accumulator;
+    private bool isNewNumber = true;
+    private bool isResultDisplayed;
+    private bool isInternalChange;
+    private bool isOperandTransformed;
+    private bool isExpressionMode;
+    private string lastOperation = "";
+    private double lastOperand;
+    private readonly DispatcherTimer previewTimer = new() { Interval = TimeSpan.FromMilliseconds(400) };
 
     public MainWindow()
     {
         InitializeComponent();
-        TemaJanela.Aplicar(this);
-        previa.Tick += (_, _) => { previa.Stop(); AtualizarPrevia(); };
-        Closed += (_, _) => previa.Stop();
-        Loaded += (_, _) => { Entrada.Focus(); Entrada.SelectAll(); };
+        WindowTheme.Apply(this);
+        previewTimer.Tick += (_, _) => { previewTimer.Stop(); UpdatePreview(); };
+        Closed += (_, _) => previewTimer.Stop();
+        Loaded += (_, _) => { InputDisplay.Focus(); InputDisplay.SelectAll(); };
     }
 
-    private static string Numero(double n) => n.ToString("G17", Invariante);
-    private static string Exibir(string texto) => texto.Replace('.', ',');
-    private static string Normalizar(string texto) => texto.Replace(',', '.')
+    private static string FormatNumber(double n) => n.ToString("G17", Invariant);
+    private static string FormatDisplay(string text) => text.Replace('.', ',');
+    private static string Normalize(string text) => text.Replace(',', '.')
         .Replace('×', '*').Replace('÷', '/').Replace('−', '-');
 
-    private double Avaliar(string expressao)
+    private double Evaluate(string expression)
     {
-        var lista = MotorCalculadora.Resolver(Normalizar(expressao));
-        return double.Parse(lista[lista.Count - 1], NumberStyles.Float, Invariante);
+        var solutionSteps = CalculatorEngine.Solve(Normalize(expression));
+        return double.Parse(solutionSteps[solutionSteps.Count - 1], NumberStyles.Float, Invariant);
     }
 
-    private void Definir(string texto)
+    private void SetDisplay(string text)
     {
-        alteracaoInterna = true;
-        Entrada.Text = Exibir(texto);
-        Entrada.CaretIndex = Entrada.Text.Length;
-        alteracaoInterna = false;
-        Erro.Text = "";
+        isInternalChange = true;
+        InputDisplay.Text = FormatDisplay(text);
+        InputDisplay.CaretIndex = InputDisplay.Text.Length;
+        isInternalChange = false;
+        ErrorText.Text = "";
     }
 
-    private void Entrada_TextChanged(object sender, TextChangedEventArgs e)
+    private void InputDisplay_TextChanged(object sender, TextChangedEventArgs e)
     {
-        if (alteracaoInterna || Erro is null || AvisoPassos is null || TextoPassos is null) return;
-        LimparPassos();
-        modoExpressao = true;
-        resultadoExibido = false;
-        novoNumero = false;
-        operacao = "";
-        Resumo.Text = "";
-        Erro.Text = "";
-        previa.Stop();
-        previa.Start();
+        if (isInternalChange || ErrorText is null || StepsNotification is null || StepsText is null) return;
+        ClearSteps();
+        isExpressionMode = true;
+        isResultDisplayed = false;
+        isNewNumber = false;
+        pendingOperation = "";
+        ExpressionSummary.Text = "";
+        ErrorText.Text = "";
+        previewTimer.Stop();
+        previewTimer.Start();
     }
 
-    private bool ExpressaoComposta(string texto)
-        => Regex.Matches(Normalizar(texto), @"[+*/-]").Count > 1
-           || texto.Contains('(');
+    private bool IsCompoundExpression(string text)
+        => Regex.Matches(Normalize(text), @"[+*/-]").Count > 1
+           || text.Contains('(');
 
-    private void AtualizarPrevia()
+    private void UpdatePreview()
     {
-        if (!ExpressaoComposta(Entrada.Text) || resultadoExibido) return;
+        if (!IsCompoundExpression(InputDisplay.Text) || isResultDisplayed) return;
         try
         {
-            passos = MotorCalculadora.Resolver(Normalizar(Entrada.Text));
-            DisponibilizarPassos();
+            steps = CalculatorEngine.Solve(Normalize(InputDisplay.Text));
+            MakeStepsAvailable();
         }
         catch (FormatException) { }
         catch (ArithmeticException) { }
     }
 
-    private void Digito(string texto)
+    private void EnterDigit(string text)
     {
-        if (modoExpressao && !resultadoExibido)
+        if (isExpressionMode && !isResultDisplayed)
         {
-            InserirNaExpressao(texto);
+            InsertIntoExpression(text);
             return;
         }
-        LimparPassos();
-        if (novoNumero || resultadoExibido || Entrada.Text == "0")
+        ClearSteps();
+        if (isNewNumber || isResultDisplayed || InputDisplay.Text == "0")
         {
-            Definir(texto == "," ? "0," : texto);
-            novoNumero = false;
-            resultadoExibido = false;
+            SetDisplay(text == "," ? "0," : text);
+            isNewNumber = false;
+            isResultDisplayed = false;
         }
         else
         {
-            int pos = Entrada.SelectionStart;
-            if (texto == "," && Entrada.SelectionLength == 0)
+            int pos = InputDisplay.SelectionStart;
+            if (text == "," && InputDisplay.SelectionLength == 0)
             {
-                var trecho = Regex.Match(Entrada.Text[..pos], @"[0-9.,]*$").Value;
-                if (trecho.Contains(',') || trecho.Contains('.')) return;
+                var segment = Regex.Match(InputDisplay.Text[..pos], @"[0-9.,]*$").Value;
+                if (segment.Contains(',') || segment.Contains('.')) return;
             }
-            string atual = Entrada.Text.Remove(pos, Entrada.SelectionLength).Insert(pos, texto);
-            Definir(atual);
-            Entrada.CaretIndex = pos + texto.Length;
+            string current = InputDisplay.Text.Remove(pos, InputDisplay.SelectionLength).Insert(pos, text);
+            SetDisplay(current);
+            InputDisplay.CaretIndex = pos + text.Length;
         }
-        Entrada.Focus();
+        InputDisplay.Focus();
     }
 
-    private void Tecla_Click(object sender, RoutedEventArgs e)
+    private void KeypadButton_Click(object sender, RoutedEventArgs e)
     {
-        string tecla = ((Button)sender).Tag?.ToString() ?? "";
-        Executar(() =>
+        string key = ((Button)sender).Tag?.ToString() ?? "";
+        Execute(() =>
         {
-            switch (tecla)
+            switch (key)
             {
-                case "C": Limpar(); break;
+                case "C": Clear(); break;
                 case "CE":
-                    LimparPassos(); Definir("0"); modoExpressao = false; novoNumero = true; resultadoExibido = false; break;
-                case "back": Apagar(); break;
-                case "(": case ")": Parenteses(tecla); break;
-                case "=": Calcular(); break;
-                case "+": case "-": case "*": case "/": Operador(tecla); break;
-                case "sign": Funcao("sign"); break;
-                case "%": case "square": case "sqrt": case "inverse": Funcao(tecla); break;
-                default: Digito(tecla); break;
+                    ClearSteps(); SetDisplay("0"); isExpressionMode = false; isNewNumber = true; isResultDisplayed = false; break;
+                case "back": Backspace(); break;
+                case "(": case ")": EnterParenthesis(key); break;
+                case "=": Calculate(); break;
+                case "+": case "-": case "*": case "/": SelectOperator(key); break;
+                case "sign": ApplyFunction("sign"); break;
+                case "%": case "square": case "sqrt": case "inverse": ApplyFunction(key); break;
+                default: EnterDigit(key); break;
             }
         });
     }
 
-    private void Operador(string op)
+    private void SelectOperator(string op)
     {
-        if (modoExpressao && !resultadoExibido)
+        if (isExpressionMode && !isResultDisplayed)
         {
-            InserirNaExpressao(op);
+            InsertIntoExpression(op);
             return;
         }
-        if (operacao != "" && (!novoNumero || operandoTransformado)) Calcular();
-        acumulado = Avaliar(Entrada.Text);
-        LimparPassos();
-        operacao = op;
-        Resumo.Text = Exibir(Numero(acumulado)) + " " + op.Replace("*", "×").Replace("/", "÷");
-        novoNumero = true;
-        resultadoExibido = false;
-        ultimaOperacao = "";
-        operandoTransformado = false;
+        if (pendingOperation != "" && (!isNewNumber || isOperandTransformed)) Calculate();
+        accumulator = Evaluate(InputDisplay.Text);
+        ClearSteps();
+        pendingOperation = op;
+        ExpressionSummary.Text = FormatDisplay(FormatNumber(accumulator)) + " " + op.Replace("*", "×").Replace("/", "÷");
+        isNewNumber = true;
+        isResultDisplayed = false;
+        lastOperation = "";
+        isOperandTransformed = false;
     }
 
-    private void Calcular()
+    private void Calculate()
     {
-        string expressao;
-        if (operacao != "")
+        string expression;
+        if (pendingOperation != "")
         {
-            ultimoOperando = Avaliar(Entrada.Text);
-            ultimaOperacao = operacao;
-            expressao = "(" + Numero(acumulado) + ")" + operacao + "(" + Numero(ultimoOperando) + ")";
-            operacao = "";
+            lastOperand = Evaluate(InputDisplay.Text);
+            lastOperation = pendingOperation;
+            expression = "(" + FormatNumber(accumulator) + ")" + pendingOperation + "(" + FormatNumber(lastOperand) + ")";
+            pendingOperation = "";
         }
-        else if (resultadoExibido && ultimaOperacao != "")
-            expressao = "(" + Normalizar(Entrada.Text) + ")" + ultimaOperacao + "(" + Numero(ultimoOperando) + ")";
-        else if (resultadoExibido) return;
+        else if (isResultDisplayed && lastOperation != "")
+            expression = "(" + Normalize(InputDisplay.Text) + ")" + lastOperation + "(" + FormatNumber(lastOperand) + ")";
+        else if (isResultDisplayed) return;
         else
         {
-            expressao = Normalizar(Entrada.Text);
-            ultimaOperacao = "";
+            expression = Normalize(InputDisplay.Text);
+            lastOperation = "";
         }
 
-        var resolucao = MotorCalculadora.Resolver(expressao);
-        double resultado = double.Parse(resolucao[resolucao.Count - 1], NumberStyles.Float, Invariante);
-        passos = resolucao;
-        Resumo.Text = Exibir(expressao) + " =";
-        Definir(Numero(resultado));
-        resultadoExibido = true;
-        novoNumero = true;
-        modoExpressao = false;
-        operandoTransformado = false;
-        DisponibilizarPassos();
+        var solution = CalculatorEngine.Solve(expression);
+        double result = double.Parse(solution[solution.Count - 1], NumberStyles.Float, Invariant);
+        steps = solution;
+        ExpressionSummary.Text = FormatDisplay(expression) + " =";
+        SetDisplay(FormatNumber(result));
+        isResultDisplayed = true;
+        isNewNumber = true;
+        isExpressionMode = false;
+        isOperandTransformed = false;
+        MakeStepsAvailable();
     }
 
-    private void Funcao(string funcao)
+    private void ApplyFunction(string function)
     {
-        double n = Avaliar(Entrada.Text);
+        double n = Evaluate(InputDisplay.Text);
         double r;
-        string descricao;
-        switch (funcao)
+        string description;
+        switch (function)
         {
-            case "sign": r = -n; descricao = "−(" + Numero(n) + ")"; break;
-            case "square": r = n * n; descricao = "(" + Numero(n) + ")²"; break;
+            case "sign": r = -n; description = "−(" + FormatNumber(n) + ")"; break;
+            case "square": r = n * n; description = "(" + FormatNumber(n) + ")²"; break;
             case "sqrt":
                 if (n < 0) throw new ArithmeticException("Não existe raiz quadrada real de número negativo.");
-                r = Math.Sqrt(n); descricao = "√(" + Numero(n) + ")"; break;
+                r = Math.Sqrt(n); description = "√(" + FormatNumber(n) + ")"; break;
             case "inverse":
                 if (n == 0) throw new DivideByZeroException("Não é possível dividir por zero.");
-                r = 1 / n; descricao = "1/(" + Numero(n) + ")"; break;
+                r = 1 / n; description = "1/(" + FormatNumber(n) + ")"; break;
             default:
-                r = operacao is "+" or "-" ? acumulado * n / 100 : n / 100;
-                descricao = Numero(n) + "%"; break;
+                r = pendingOperation is "+" or "-" ? accumulator * n / 100 : n / 100;
+                description = FormatNumber(n) + "%"; break;
         }
         if (!double.IsFinite(r)) throw new ArithmeticException("O resultado ultrapassou o limite numérico.");
-        Definir(Numero(r));
-        passos = new() { Exibir(descricao), Entrada.Text };
-        novoNumero = true;
-        operandoTransformado = operacao != "";
-        resultadoExibido = operacao == "";
-        if (operacao == "")
+        SetDisplay(FormatNumber(r));
+        steps = new() { FormatDisplay(description), InputDisplay.Text };
+        isNewNumber = true;
+        isOperandTransformed = pendingOperation != "";
+        isResultDisplayed = pendingOperation == "";
+        if (pendingOperation == "")
         {
-            Resumo.Text = Exibir(descricao) + " =";
-            ultimaOperacao = "";
+            ExpressionSummary.Text = FormatDisplay(description) + " =";
+            lastOperation = "";
         }
-        DisponibilizarPassos();
+        MakeStepsAvailable();
     }
 
-    private void Apagar()
+    private void Backspace()
     {
-        LimparPassos();
-        if (resultadoExibido) { Limpar(); return; }
-        int pos = Entrada.SelectionStart;
-        string texto = Entrada.Text;
-        if (Entrada.SelectionLength > 0) texto = texto.Remove(pos, Entrada.SelectionLength);
-        else if (pos > 0) { texto = texto.Remove(pos - 1, 1); pos--; }
-        Definir(texto.Length == 0 ? "0" : texto);
-        Entrada.CaretIndex = Math.Min(pos, Entrada.Text.Length);
-        novoNumero = false;
+        ClearSteps();
+        if (isResultDisplayed) { Clear(); return; }
+        int pos = InputDisplay.SelectionStart;
+        string text = InputDisplay.Text;
+        if (InputDisplay.SelectionLength > 0) text = text.Remove(pos, InputDisplay.SelectionLength);
+        else if (pos > 0) { text = text.Remove(pos - 1, 1); pos--; }
+        SetDisplay(text.Length == 0 ? "0" : text);
+        InputDisplay.CaretIndex = Math.Min(pos, InputDisplay.Text.Length);
+        isNewNumber = false;
     }
 
-    private void Limpar()
+    private void Clear()
     {
-        previa.Stop();
-        Definir("0");
-        operacao = ""; ultimaOperacao = "";
-        acumulado = 0; resultadoExibido = false; novoNumero = true;
-        operandoTransformado = false;
-        modoExpressao = false;
-        Resumo.Text = ""; LimparPassos();
+        previewTimer.Stop();
+        SetDisplay("0");
+        pendingOperation = ""; lastOperation = "";
+        accumulator = 0; isResultDisplayed = false; isNewNumber = true;
+        isOperandTransformed = false;
+        isExpressionMode = false;
+        ExpressionSummary.Text = ""; ClearSteps();
     }
 
-    private void Executar(Action acao)
+    private void Execute(Action action)
     {
-        try { acao(); }
-        catch (FormatException ex) { Erro.Text = ex.Message; }
-        catch (ArithmeticException ex) { Erro.Text = ex.Message; }
-        Entrada.Focus();
+        try { action(); }
+        catch (FormatException ex) { ErrorText.Text = ex.Message; }
+        catch (ArithmeticException ex) { ErrorText.Text = ex.Message; }
+        InputDisplay.Focus();
     }
 
-    private void Entrada_KeyDown(object sender, KeyEventArgs e)
+    private void InputDisplay_KeyDown(object sender, KeyEventArgs e)
     {
-        if (e.Key == Key.Enter) { Executar(Calcular); e.Handled = true; }
-        else if (e.Key == Key.Escape) { Limpar(); e.Handled = true; }
-        else if (e.Key == Key.F9) { Executar(() => Funcao("sign")); e.Handled = true; }
+        if (e.Key == Key.Enter) { Execute(Calculate); e.Handled = true; }
+        else if (e.Key == Key.Escape) { Clear(); e.Handled = true; }
+        else if (e.Key == Key.F9) { Execute(() => ApplyFunction("sign")); e.Handled = true; }
 
     }
 
-    private void AtivarModoExpressao()
+    private void EnableExpressionMode()
     {
-        if (modoExpressao && !resultadoExibido) return;
-        if (operacao != "")
+        if (isExpressionMode && !isResultDisplayed) return;
+        if (pendingOperation != "")
         {
-            string direita = novoNumero && !operandoTransformado ? "" : Entrada.Text;
-            Definir(Exibir(Numero(acumulado)) + operacao + direita);
+            string right = isNewNumber && !isOperandTransformed ? "" : InputDisplay.Text;
+            SetDisplay(FormatDisplay(FormatNumber(accumulator)) + pendingOperation + right);
         }
-        else if (novoNumero && !resultadoExibido && Entrada.Text == "0")
-            Definir("");
-        operacao = "";
-        ultimaOperacao = "";
-        operandoTransformado = false;
-        novoNumero = false;
-        resultadoExibido = false;
-        modoExpressao = true;
-        Resumo.Text = "";
+        else if (isNewNumber && !isResultDisplayed && InputDisplay.Text == "0")
+            SetDisplay("");
+        pendingOperation = "";
+        lastOperation = "";
+        isOperandTransformed = false;
+        isNewNumber = false;
+        isResultDisplayed = false;
+        isExpressionMode = true;
+        ExpressionSummary.Text = "";
     }
 
-    private void Parenteses(string simbolo)
+    private void EnterParenthesis(string symbol)
     {
         // A new opening group after a result starts a fresh expression.
-        if (resultadoExibido && simbolo == "(")
+        if (isResultDisplayed && symbol == "(")
         {
-            Limpar();
-            Definir("");
+            Clear();
+            SetDisplay("");
         }
-        AtivarModoExpressao();
-        InserirNaExpressao(simbolo);
+        EnableExpressionMode();
+        InsertIntoExpression(symbol);
     }
 
-    private void InserirNaExpressao(string texto)
+    private void InsertIntoExpression(string text)
     {
-        int pos = Entrada.SelectionStart;
-        string atual = Entrada.Text.Remove(pos, Entrada.SelectionLength);
-        string antes = atual[..pos];
-        if (texto == ")" && antes.Count(c => c == '(') <= antes.Count(c => c == ')'))
+        int pos = InputDisplay.SelectionStart;
+        string current = InputDisplay.Text.Remove(pos, InputDisplay.SelectionLength);
+        string before = current[..pos];
+        if (text == ")" && before.Count(c => c == '(') <= before.Count(c => c == ')'))
         {
-            Erro.Text = "Abra um parêntese antes de fechá-lo.";
+            ErrorText.Text = "Abra um parêntese antes de fechá-lo.";
             return;
         }
-        string prefixo = antes.TrimEnd();
-        if (texto == "(" && prefixo.Length > 0
-            && (char.IsAsciiDigit(prefixo[^1]) || prefixo[^1] == ')'))
-            texto = "*" + texto;
-        else if (texto.Length > 0 && char.IsAsciiDigit(texto[0])
-                 && prefixo.EndsWith(')'))
-            texto = "*" + texto;
+        string prefix = before.TrimEnd();
+        if (text == "(" && prefix.Length > 0
+            && (char.IsAsciiDigit(prefix[^1]) || prefix[^1] == ')'))
+            text = "*" + text;
+        else if (text.Length > 0 && char.IsAsciiDigit(text[0])
+                 && prefix.EndsWith(')'))
+            text = "*" + text;
 
-        LimparPassos();
-        Definir(atual.Insert(pos, texto));
-        Entrada.CaretIndex = pos + texto.Length;
-        novoNumero = false;
-        resultadoExibido = false;
-        modoExpressao = true;
-        previa.Stop();
-        previa.Start();
-        Entrada.Focus();
+        ClearSteps();
+        SetDisplay(current.Insert(pos, text));
+        InputDisplay.CaretIndex = pos + text.Length;
+        isNewNumber = false;
+        isResultDisplayed = false;
+        isExpressionMode = true;
+        previewTimer.Stop();
+        previewTimer.Start();
+        InputDisplay.Focus();
     }
 
-    private void Entrada_PreviewTextInput(object sender, TextCompositionEventArgs e)
+    private void InputDisplay_PreviewTextInput(object sender, TextCompositionEventArgs e)
     {
-        if (menuAberto)
+        if (isMenuOpen)
         {
             e.Handled = true;
             return;
         }
         if (e.Text == "(" || e.Text == ")")
         {
-            Executar(() => Parenteses(e.Text));
+            Execute(() => EnterParenthesis(e.Text));
             e.Handled = true;
             return;
         }
         if (e.Text.Length == 1 && "+-*/×÷−".Contains(e.Text[0]))
         {
-            Executar(() =>
+            Execute(() =>
             {
-                AtivarModoExpressao();
-                InserirNaExpressao(Normalizar(e.Text));
+                EnableExpressionMode();
+                InsertIntoExpression(Normalize(e.Text));
             });
             e.Handled = true;
             return;
         }
         if (e.Text.All(c => char.IsAsciiDigit(c) || c is ',' or '.')
-            && (operacao != "" || modoExpressao))
+            && (pendingOperation != "" || isExpressionMode))
         {
-            Executar(() => Digito(e.Text.Replace('.', ',')));
+            Execute(() => EnterDigit(e.Text.Replace('.', ',')));
             e.Handled = true;
             return;
         }
-        if (resultadoExibido || novoNumero)
+        if (isResultDisplayed || isNewNumber)
         {
             if (e.Text.All(c => char.IsDigit(c) || c is ',' or '.'))
             {
-                Definir(""); resultadoExibido = false; novoNumero = false;
+                SetDisplay(""); isResultDisplayed = false; isNewNumber = false;
             }
         }
     }
 
-    private void Painel_Click(object sender, RoutedEventArgs e) => AbrirPainel();
+    private void StepsPanel_Click(object sender, RoutedEventArgs e) => ToggleStepsPanel();
 
-    private void Fixar_Click(object sender, RoutedEventArgs e)
+    private void Pin_Click(object sender, RoutedEventArgs e)
     {
         Topmost = !Topmost;
-        AnimarSeta();
+        AnimatePin();
 
     }
 
-    private void LimparPassos()
+    private void ClearSteps()
     {
-        passos.Clear();
-        AtualizarAviso(false);
-        BotaoPassos.ToolTip = "Resolução passo a passo (F2)";
-        AtualizarPainel();
+        steps.Clear();
+        UpdateNotification(false);
+        StepsButton.ToolTip = "Resolução passo a passo (F2)";
+        UpdateStepsPanel();
     }
 
-    private void DisponibilizarPassos()
+    private void MakeStepsAvailable()
     {
-        bool disponivel = passos.Count > 1;
-        AtualizarAviso(disponivel && !painelAberto);
-        BotaoPassos.ToolTip = disponivel
+        bool available = steps.Count > 1;
+        UpdateNotification(available && !isPanelOpen);
+        StepsButton.ToolTip = available
             ? "Passo a passo disponível — clique para abrir (F2)"
             : "Resolução passo a passo (F2)";
-        AtualizarPainel();
+        UpdateStepsPanel();
     }
 
-    private void AbrirPainel()
+    private void ToggleStepsPanel()
     {
-        FecharMenu(false);
-        AnimarTracos();
-        if (painelAberto)
+        CloseMenu(false);
+        AnimateStepsIcon();
+        if (isPanelOpen)
         {
-            FecharPainel();
+            CloseStepsPanel();
             return;
         }
-        previa.Stop();
-        if (!resultadoExibido)
+        previewTimer.Stop();
+        if (!isResultDisplayed)
         {
-            try { passos = MotorCalculadora.Resolver(Normalizar(Entrada.Text)); }
-            catch (FormatException) { passos.Clear(); }
-            catch (ArithmeticException) { passos.Clear(); }
+            try { steps = CalculatorEngine.Solve(Normalize(InputDisplay.Text)); }
+            catch (FormatException) { steps.Clear(); }
+            catch (ArithmeticException) { steps.Clear(); }
         }
-        painelAberto = true;
-        AtualizarPainel();
-        FundoPainel.Visibility = Visibility.Visible;
-        PainelPassos.Visibility = Visibility.Visible;
-        AtualizarAviso(false);
-        BotaoPassos.ToolTip = "Resolução passo a passo (F2)";
-        double altura = Math.Max(1, LayoutCalculadora.RowDefinitions[4].ActualHeight
-            + LayoutCalculadora.RowDefinitions[5].ActualHeight);
-        DeslocamentoPainel.BeginAnimation(
+        isPanelOpen = true;
+        UpdateStepsPanel();
+        StepsBackdrop.Visibility = Visibility.Visible;
+        StepsPanel.Visibility = Visibility.Visible;
+        UpdateNotification(false);
+        StepsButton.ToolTip = "Resolução passo a passo (F2)";
+        double height = Math.Max(1, CalculatorLayout.RowDefinitions[4].ActualHeight
+            + CalculatorLayout.RowDefinitions[5].ActualHeight);
+        PanelOffset.BeginAnimation(
             System.Windows.Media.TranslateTransform.YProperty,
-            new DoubleAnimation(altura, 0, TimeSpan.FromMilliseconds(180))
+            new DoubleAnimation(height, 0, TimeSpan.FromMilliseconds(180))
             {
                 EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut }
             });
-        FundoPainel.BeginAnimation(OpacityProperty,
+        StepsBackdrop.BeginAnimation(OpacityProperty,
             new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(150)));
-        TextoPassos.Focus();
+        StepsText.Focus();
     }
 
-    private void FecharPainel()
+    private void CloseStepsPanel()
     {
-        painelAberto = false;
-        DeslocamentoPainel.BeginAnimation(
+        isPanelOpen = false;
+        PanelOffset.BeginAnimation(
             System.Windows.Media.TranslateTransform.YProperty, null);
-        FundoPainel.BeginAnimation(OpacityProperty, null);
-        FundoPainel.Visibility = Visibility.Collapsed;
-        PainelPassos.Visibility = Visibility.Collapsed;
-        Entrada.Focus();
-        Entrada.CaretIndex = Entrada.Text.Length;
+        StepsBackdrop.BeginAnimation(OpacityProperty, null);
+        StepsBackdrop.Visibility = Visibility.Collapsed;
+        StepsPanel.Visibility = Visibility.Collapsed;
+        InputDisplay.Focus();
+        InputDisplay.CaretIndex = InputDisplay.Text.Length;
     }
 
-    private void FecharPainel_Click(object sender, RoutedEventArgs e) => FecharPainel();
+    private void CloseStepsPanel_Click(object sender, RoutedEventArgs e) => CloseStepsPanel();
 
-    private void FundoPainel_Click(object sender, MouseButtonEventArgs e)
+    private void StepsBackdrop_Click(object sender, MouseButtonEventArgs e)
     {
-        FecharPainel();
+        CloseStepsPanel();
         e.Handled = true;
     }
 
-    private void Janela_PreviewKeyDown(object sender, KeyEventArgs e)
+    private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
     {
         if ((e.Key == Key.M || (e.Key == Key.System && e.SystemKey == Key.M))
             && (Keyboard.Modifiers & ModifierKeys.Alt) != 0)
         {
-            AlternarMenu();
+            ToggleMenu();
             e.Handled = true;
         }
-        else if (e.Key == Key.Escape && menuAberto)
+        else if (e.Key == Key.Escape && isMenuOpen)
         {
-            FecharMenu();
+            CloseMenu();
             e.Handled = true;
         }
-        else if (menuAberto && e.Key == Key.Enter)
+        else if (isMenuOpen && e.Key == Key.Enter)
         {
-            FecharMenu();
+            CloseMenu();
             e.Handled = true;
         }
         else if (e.Key == Key.F2)
         {
-            AbrirPainel();
+            ToggleStepsPanel();
             e.Handled = true;
         }
-        else if (e.Key == Key.Escape && painelAberto)
+        else if (e.Key == Key.Escape && isPanelOpen)
         {
-            FecharPainel();
+            CloseStepsPanel();
             e.Handled = true;
         }
     }
 
-    private static DoubleAnimationUsingKeyFrames Movimento(params (double ms, double valor)[] pontos)
+    private static DoubleAnimationUsingKeyFrames CreateMotionAnimation(params (double ms, double value)[] keyframes)
     {
-        var animacao = new DoubleAnimationUsingKeyFrames();
-        foreach (var ponto in pontos)
-            animacao.KeyFrames.Add(new EasingDoubleKeyFrame(
-                ponto.valor, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(ponto.ms)),
+        var animation = new DoubleAnimationUsingKeyFrames();
+        foreach (var keyframe in keyframes)
+            animation.KeyFrames.Add(new EasingDoubleKeyFrame(
+                keyframe.value, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(keyframe.ms)),
                 new QuadraticEase { EasingMode = EasingMode.EaseOut }));
-        return animacao;
+        return animation;
     }
 
-    private void AnimarTracos()
+    private void AnimateStepsIcon()
     {
         if (!SystemParameters.ClientAreaAnimation) return;
-        EscalaTracos.BeginAnimation(System.Windows.Media.ScaleTransform.ScaleXProperty,
-            Movimento((0, 1), (65, 0.62), (200, 1)));
-        EscalaTracos.BeginAnimation(System.Windows.Media.ScaleTransform.ScaleYProperty,
-            Movimento((0, 1), (65, 0.82), (200, 1)));
+        StepsIconScale.BeginAnimation(System.Windows.Media.ScaleTransform.ScaleXProperty,
+            CreateMotionAnimation((0, 1), (65, 0.62), (200, 1)));
+        StepsIconScale.BeginAnimation(System.Windows.Media.ScaleTransform.ScaleYProperty,
+            CreateMotionAnimation((0, 1), (65, 0.82), (200, 1)));
     }
 
-    private void AnimarSeta()
+    private void AnimatePin()
     {
-        var destino = Topmost ? System.Windows.Media.Color.FromRgb(76, 194, 255)
+        var targetColor = Topmost ? System.Windows.Media.Color.FromRgb(76, 194, 255)
             : System.Windows.Media.Colors.White;
-        Fixar.ToolTip = Topmost ? "Sempre visível: ativado" : "Sempre visível: desativado";
+        PinButton.ToolTip = Topmost ? "Sempre visível: ativado" : "Sempre visível: desativado";
         if (!SystemParameters.ClientAreaAnimation)
         {
-            CorSeta.Color = destino;
+            PinColor.Color = targetColor;
             return;
         }
-        CorSeta.BeginAnimation(System.Windows.Media.SolidColorBrush.ColorProperty,
-            new ColorAnimation(destino, TimeSpan.FromMilliseconds(150)));
-        double sentido = Topmost ? 1 : -1;
-        MovimentoSeta.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty,
-            Movimento((0, 0), (80, 2 * sentido), (220, 0)));
-        MovimentoSeta.BeginAnimation(System.Windows.Media.TranslateTransform.YProperty,
-            Movimento((0, 0), (80, -2 * sentido), (220, 0)));
+        PinColor.BeginAnimation(System.Windows.Media.SolidColorBrush.ColorProperty,
+            new ColorAnimation(targetColor, TimeSpan.FromMilliseconds(150)));
+        double direction = Topmost ? 1 : -1;
+        PinOffset.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty,
+            CreateMotionAnimation((0, 0), (80, 2 * direction), (220, 0)));
+        PinOffset.BeginAnimation(System.Windows.Media.TranslateTransform.YProperty,
+            CreateMotionAnimation((0, 0), (80, -2 * direction), (220, 0)));
     }
 
-    private void AtualizarAviso(bool mostrar)
+    private void UpdateNotification(bool show)
     {
-        if (avisoDisponivel == mostrar) return;
-        avisoDisponivel = mostrar;
-        int versao = ++versaoAviso;
+        if (isNotificationVisible == show) return;
+        isNotificationVisible = show;
+        int version = ++notificationVersion;
         if (!SystemParameters.ClientAreaAnimation)
         {
-            AvisoPassos.BeginAnimation(OpacityProperty, null);
-            AvisoPassos.Opacity = 1;
-            AvisoPassos.Visibility = mostrar ? Visibility.Visible : Visibility.Collapsed;
+            StepsNotification.BeginAnimation(OpacityProperty, null);
+            StepsNotification.Opacity = 1;
+            StepsNotification.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
             return;
         }
-        if (mostrar)
+        if (show)
         {
-            AvisoPassos.Visibility = Visibility.Visible;
-            AvisoPassos.BeginAnimation(OpacityProperty,
+            StepsNotification.Visibility = Visibility.Visible;
+            StepsNotification.BeginAnimation(OpacityProperty,
                 new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(180)));
-            EscalaAviso.BeginAnimation(System.Windows.Media.ScaleTransform.ScaleXProperty,
-                Movimento((0, 0.25), (160, 1.15), (280, 1)));
-            EscalaAviso.BeginAnimation(System.Windows.Media.ScaleTransform.ScaleYProperty,
-                Movimento((0, 0.25), (160, 1.15), (280, 1)));
+            NotificationScale.BeginAnimation(System.Windows.Media.ScaleTransform.ScaleXProperty,
+                CreateMotionAnimation((0, 0.25), (160, 1.15), (280, 1)));
+            NotificationScale.BeginAnimation(System.Windows.Media.ScaleTransform.ScaleYProperty,
+                CreateMotionAnimation((0, 0.25), (160, 1.15), (280, 1)));
         }
         else
         {
-            var sumir = new DoubleAnimation(0, TimeSpan.FromMilliseconds(100));
-            sumir.Completed += (_, _) =>
+            var fadeOut = new DoubleAnimation(0, TimeSpan.FromMilliseconds(100));
+            fadeOut.Completed += (_, _) =>
             {
-                if (versao == versaoAviso && !avisoDisponivel)
-                    AvisoPassos.Visibility = Visibility.Collapsed;
+                if (version == notificationVersion && !isNotificationVisible)
+                    StepsNotification.Visibility = Visibility.Collapsed;
             };
-            AvisoPassos.BeginAnimation(OpacityProperty, sumir);
+            StepsNotification.BeginAnimation(OpacityProperty, fadeOut);
         }
     }
 
-    private void AtualizarPainel()
+    private void UpdateStepsPanel()
     {
-        TextoPassos.Text = passos.Count < 2
+        StepsText.Text = steps.Count < 2
             ? "Faça uma conta para ver a resolução aqui."
-            : string.Join(Environment.NewLine + "= ", passos).Replace('.', ',');
+            : string.Join(Environment.NewLine + "= ", steps).Replace('.', ',');
     }
 }

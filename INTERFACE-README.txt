@@ -1,6 +1,6 @@
 CALCULADORA
-Abra AbrirCalculadora.cmd ou execute:
-dotnet run --project Interface/Calculadora.Visual.csproj
+Abra OpenCalculator.cmd ou execute:
+dotnet run --project Interface/CalcCSharp.Visual.csproj
 
 A resolução nunca abre automaticamente.
 Uma bolinha azul no botão de três linhas indica passos disponíveis.

@@ -4,11 +4,11 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 
-namespace Calculadora.Visual;
+namespace CalcCSharp.Visual;
 
-public sealed class PainelAuxiliar : Window
+public sealed class AuxiliaryPanel : Window
 {
-    private readonly TextBox resolucao = new()
+    private readonly TextBox solution = new()
     {
         IsReadOnly = true,
         TextWrapping = TextWrapping.Wrap,
@@ -21,7 +21,7 @@ public sealed class PainelAuxiliar : Window
         Padding = new Thickness(16)
     };
 
-    public PainelAuxiliar()
+    public AuxiliaryPanel()
     {
         Title = "Resolução passo a passo";
         Width = 330; Height = 500;
@@ -30,14 +30,14 @@ public sealed class PainelAuxiliar : Window
         ShowInTaskbar = false;
         Background = new SolidColorBrush(Color.FromRgb(32, 32, 32));
         Foreground = Brushes.White;
-        Content = resolucao;
-        TemaJanela.Aplicar(this);
+        Content = solution;
+        WindowTheme.Apply(this);
     }
 
-    public void Atualizar(IReadOnlyList<string> passos)
+    public void Update(IReadOnlyList<string> steps)
     {
-        resolucao.Text = passos.Count < 2
+        solution.Text = steps.Count < 2
             ? "O passo a passo aparecerá aqui quando houver uma conta válida."
-            : string.Join(Environment.NewLine + "= ", passos).Replace('.', ',');
+            : string.Join(Environment.NewLine + "= ", steps).Replace('.', ',');
     }
 }

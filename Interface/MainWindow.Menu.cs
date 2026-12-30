@@ -4,94 +4,94 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 
-namespace Calculadora.Visual;
+namespace CalcCSharp.Visual;
 
 public partial class MainWindow
 {
-    private bool menuAberto;
-    private int versaoMenu;
+    private bool isMenuOpen;
+    private int menuVersion;
 
-    private void Menu_Click(object sender, RoutedEventArgs e) => AlternarMenu();
+    private void Menu_Click(object sender, RoutedEventArgs e) => ToggleMenu();
 
-    private void AlternarMenu()
+    private void ToggleMenu()
     {
-        if (menuAberto) { FecharMenu(); return; }
-        if (painelAberto) FecharPainel();
-        ++versaoMenu;
-        menuAberto = true;
-        FundoMenu.Visibility = Visibility.Visible;
-        BarraMenu.Visibility = Visibility.Visible;
-        AnimarIconeMenu();
+        if (isMenuOpen) { CloseMenu(); return; }
+        if (isPanelOpen) CloseStepsPanel();
+        ++menuVersion;
+        isMenuOpen = true;
+        MenuBackdrop.Visibility = Visibility.Visible;
+        MenuSidebar.Visibility = Visibility.Visible;
+        AnimateMenuIcon();
         if (SystemParameters.ClientAreaAnimation)
         {
-            DeslocamentoMenu.BeginAnimation(TranslateTransform.XProperty,
-                new DoubleAnimation(DeslocamentoMenu.X, 0, TimeSpan.FromMilliseconds(180))
+            MenuOffset.BeginAnimation(TranslateTransform.XProperty,
+                new DoubleAnimation(MenuOffset.X, 0, TimeSpan.FromMilliseconds(180))
                 {
                     EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut }
                 });
-            FundoMenu.BeginAnimation(OpacityProperty,
+            MenuBackdrop.BeginAnimation(OpacityProperty,
                 new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(140)));
         }
         else
         {
-            DeslocamentoMenu.BeginAnimation(TranslateTransform.XProperty, null);
-            DeslocamentoMenu.X = 0;
-            FundoMenu.BeginAnimation(OpacityProperty, null);
-            FundoMenu.Opacity = 1;
+            MenuOffset.BeginAnimation(TranslateTransform.XProperty, null);
+            MenuOffset.X = 0;
+            MenuBackdrop.BeginAnimation(OpacityProperty, null);
+            MenuBackdrop.Opacity = 1;
         }
-        FecharBotaoMenu.Focus();
+        CloseMenuButton.Focus();
     }
 
-    private void AnimarIconeMenu()
+    private void AnimateMenuIcon()
     {
         if (!SystemParameters.ClientAreaAnimation) return;
-        EscalaMenu.BeginAnimation(ScaleTransform.ScaleXProperty,
-            Movimento((0, 1), (65, 0.62), (200, 1)));
+        MenuIconScale.BeginAnimation(ScaleTransform.ScaleXProperty,
+            CreateMotionAnimation((0, 1), (65, 0.62), (200, 1)));
     }
 
-    private void FecharMenu(bool animar = true)
+    private void CloseMenu(bool animate = true)
     {
-        if (!menuAberto && BarraMenu.Visibility == Visibility.Collapsed) return;
-        menuAberto = false;
-        int versao = ++versaoMenu;
-        if (animar && SystemParameters.ClientAreaAnimation)
+        if (!isMenuOpen && MenuSidebar.Visibility == Visibility.Collapsed) return;
+        isMenuOpen = false;
+        int version = ++menuVersion;
+        if (animate && SystemParameters.ClientAreaAnimation)
         {
-            var fechar = new DoubleAnimation(DeslocamentoMenu.X, -280,
+            var closeAnimation = new DoubleAnimation(MenuOffset.X, -280,
                 TimeSpan.FromMilliseconds(140))
             {
                 EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseIn }
             };
-            fechar.Completed += (_, _) =>
+            closeAnimation.Completed += (_, _) =>
             {
-                if (versao == versaoMenu && !menuAberto) OcultarMenu();
+                if (version == menuVersion && !isMenuOpen) HideMenu();
             };
-            DeslocamentoMenu.BeginAnimation(TranslateTransform.XProperty, fechar);
-            FundoMenu.BeginAnimation(OpacityProperty,
+            MenuOffset.BeginAnimation(TranslateTransform.XProperty, closeAnimation);
+            MenuBackdrop.BeginAnimation(OpacityProperty,
                 new DoubleAnimation(0, TimeSpan.FromMilliseconds(140)));
         }
-        else OcultarMenu();
-        Entrada.Focus();
+        else HideMenu();
+        InputDisplay.Focus();
     }
 
-    private void OcultarMenu()
+    private void HideMenu()
     {
-        FundoMenu.Visibility = Visibility.Collapsed;
-        BarraMenu.Visibility = Visibility.Collapsed;
-        DeslocamentoMenu.BeginAnimation(TranslateTransform.XProperty, null);
-        DeslocamentoMenu.X = -280;
-        FundoMenu.BeginAnimation(OpacityProperty, null);
-        FundoMenu.Opacity = 1;
+        MenuBackdrop.Visibility = Visibility.Collapsed;
+        MenuSidebar.Visibility = Visibility.Collapsed;
+        MenuOffset.BeginAnimation(TranslateTransform.XProperty, null);
+        MenuOffset.X = -280;
+        MenuBackdrop.BeginAnimation(OpacityProperty, null);
+        MenuBackdrop.Opacity = 1;
     }
 
-    private void FundoMenu_Click(object sender, MouseButtonEventArgs e)
+    private void MenuBackdrop_Click(object sender, MouseButtonEventArgs e)
     {
-        FecharMenu();
+        CloseMenu();
         e.Handled = true;
     }
 
-    private void Padrao_Click(object sender, RoutedEventArgs e)
+    private void Standard_Click(object sender, RoutedEventArgs e)
     {
         // Choosing the current mode preserves the in-progress calculation.
-        FecharMenu();
+        CloseMenu();
     }
 }
